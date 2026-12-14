@@ -63,3 +63,12 @@ def test_split_and_scale_fits_scaler_on_training_rows_only():
 # AI-assisted (ChatGPT), checked by me.
 def test_apply_threshold_custom_equal_value():
     assert ml_utils.apply_threshold([0.3, 0.29], 0.3) == [1, 0]
+
+
+# AI-assisted (ChatGPT), checked by me.
+def test_confusion_counts_correctly_identifies_fp_and_fn():
+    y_true = [1, 0, 1, 1, 0, 0, 1, 0]
+    y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
+
+    assert ml_utils.confusion_counts(y_true, y_pred) == (3, 1, 2, 2)
+
