@@ -87,3 +87,56 @@ def test_f1_uses_harmonic_mean():
     assert ml_utils.f1(0.667, 0.5) == 0.572
     assert ml_utils.f1(0.0, 0.0) == 0.0
 
+
+# AI-assisted (ChatGPT), reviewed and tested by me.
+# Additional tests for prep.py, train.py and tickets.py
+
+def test_load_raw_preserves_empty_values(tmp_path):
+    csv_file = tmp_path / "sample.csv"
+    csv_file.write_text(
+        "customer_id,churned\nMFN1001,\n",
+        encoding="utf-8"
+    )
+
+    raw = prep.load_raw(csv_file)
+
+    assert raw.loc[0, "customer_id"] == "MFN1001"
+    assert raw.loc[0, "churned"] == ""
+
+
+def test_churn_rate_by_returns_sorted_percentages():
+    df = pd.DataFrame({
+        "area": ["B", "A", "A", "B"],
+        "churned": [1, 0, 1, 0]
+    })
+
+    result = prep.churn_rate_by(df, "area")
+
+    assert list(result.index) == ["A", "B"]
+    assert list(result.values) == [50.0, 50.0]
+
+
+def test_split_data_returns_expected_sizes(customers):
+    X_train, X_test, y_train, y_test = train.split_data(customers)
+
+    assert len(X_train) == 450
+    assert len(X_test) == 150
+    assert int(y_test.sum()) == 40
+
+
+def test_predict_ticket_sends_uncertain_text_to_human():
+    df = pd.read_csv("data/tickets.csv")
+
+    model = tickets.build_text_model()
+    model.fit(df["text"], df["category"])
+
+    category, probability = tickets.predict_ticket(
+        model,
+        "hello",
+        min_confidence=1.0
+    )
+
+    assert category == "needs_human"
+    assert isinstance(probability, float)
+    assert 0.0 <= probability <= 1.0
+
