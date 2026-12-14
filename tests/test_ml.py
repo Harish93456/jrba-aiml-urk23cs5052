@@ -42,3 +42,21 @@ def test_encode_labels_normalizes_case_and_spaces():
 def test_encode_labels_rejects_unknown_value():
     with pytest.raises(KeyError):
         ml_utils.encode_labels(["maybe"])
+
+
+# AI-assisted (ChatGPT), checked by me.
+def test_split_and_scale_fits_scaler_on_training_rows_only():
+    X = [[float(i), float(i * i)] for i in range(40)]
+    y = [0] * 28 + [1] * 12
+
+    a, b, c, d, scaler = ml_utils.split_and_scale(X, y)
+
+    assert len(a) == 30
+    assert len(b) == 10
+    assert sum(d) == 3
+
+    # Training data should have mean approximately zero.
+    assert a.mean(axis=0).tolist() == pytest.approx(
+        [0.0, 0.0], abs=1e-6
+    )
+
