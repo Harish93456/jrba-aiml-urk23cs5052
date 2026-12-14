@@ -60,3 +60,6 @@ def test_split_and_scale_fits_scaler_on_training_rows_only():
         [0.0, 0.0], abs=1e-6
     )
 
+# AI-assisted (ChatGPT), checked by me.
+def test_apply_threshold_custom_equal_value():
+    assert ml_utils.apply_threshold([0.3, 0.29], 0.3) == [1, 0]
